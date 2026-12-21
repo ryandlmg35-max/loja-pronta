@@ -426,15 +426,17 @@
     transition: .15s;
   }
   #overlay .paid-btn:hover { background: #ece4d8 !important; }
+  #overlay .paid-note {
+    display: block !important;
+    margin: 8px 0 0 !important;
+    font-size: 11.5px; color: var(--muted); text-align: center;
+  }
   #overlay .cancel {
     display: block !important; width: 100% !important;
     margin: 10px 0 0 !important; padding: 6px 0;
     font-size: 13px; color: var(--muted); text-align: center;
   }
   #overlay .cancel:hover { color: var(--text); }
-
-  .unlocked-media { background: var(--beige); }
-  .unlocked-media img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
 
   /* ---------- Mobile ---------- */
   @media (max-width: 760px) {
@@ -567,7 +569,8 @@
     <div class="qr-box"><div id="qrcode"></div></div>
     <div class="pix-code" id="pixCode"></div>
     <button class="btn-subscribe" id="copyPix">Copiar código Pix</button>
-    <button class="paid-btn" id="modalPay">Já paguei, liberar acesso</button>
+    <button class="paid-btn" id="modalPay">Já paguei — enviar comprovante</button>
+    <p class="paid-note">O acesso só é liberado após a confirmação do Pix.</p>
     <button class="cancel" id="modalClose2">agora não</button>
   </div>
 </div>
@@ -607,6 +610,7 @@ const CONFIG = {
     city: 'SAO PAULO',
     txid: '***'
   },
+  whatsapp: '5562981906908',
 
   subsTitle: 'Assinaturas',
   plans: [
@@ -635,13 +639,8 @@ const fmt = (n) => {
   return String(n);
 };
 
-let unlocked = false;
-try { unlocked = localStorage.getItem("privacy_unlocked") === "1"; } catch {}
-
 function updateSubButton() {
-  const btn = $("#subBtn");
-  if (unlocked) btn.innerHTML = "<span>Assinatura ativa ✓</span>";
-  else btn.innerHTML = `<span data-bind="subLabel">${CONFIG.subLabel}</span>&nbsp;<span data-bind="subPrice">${CONFIG.subPrice}</span>`;
+  $("#subBtn").innerHTML = `<span data-bind="subLabel">${CONFIG.subLabel}</span>&nbsp;<span data-bind="subPrice">${CONFIG.subPrice}</span>`;
 }
 
 const ICONS = {
@@ -712,9 +711,6 @@ function postHTML(p) {
         </div>
         <button class="dots" aria-label="Opções">${ICONS.dots}</button>
       </header>
-      ${unlocked ? `
-      <div class="unlocked-media"><img src="${p.thumb}" alt="" loading="lazy"></div>
-      ` : `
       <div class="locked">
         <svg class="watermark" viewBox="0 0 700 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <circle cx="350" cy="280" r="300" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="18"/>
@@ -726,7 +722,7 @@ function postHTML(p) {
           <span>${ICONS.vid} ${fmt(CONFIG.stats.videos)}</span>
           <span>${ICONS.heart} ${fmt(CONFIG.stats.likes)}</span>
         </div>
-      </div>`}
+      </div>
       <footer class="post-foot">
         <button class="act" data-act="like" aria-label="Curtir">${ICONS.like}</button>
         <button class="act" data-act="comment" aria-label="Comentar">${ICONS.comment}</button>
@@ -797,7 +793,7 @@ function openModal(title, desc, price) {
   const payload = buildPix(amount);
 
   $("#modalTitle").textContent = title;
-  $("#modalDesc").textContent = desc || "Pague com Pix para liberar o acesso.";
+  $("#modalDesc").textContent = desc || "Pague com Pix. O acesso é liberado após a confirmação.";
   $("#modalPrice").textContent = price;
   $("#pixCode").textContent = payload;
 
@@ -807,14 +803,14 @@ function openModal(title, desc, price) {
   $("#qrcode").innerHTML = qr.createImgTag(6, 8);
 
   $("#copyPix").textContent = "Copiar código Pix";
-  $("#modalPay").textContent = "Já paguei, liberar acesso";
+  $("#modalPay").textContent = "Já paguei — enviar comprovante";
   $("#overlay").classList.add("open");
 }
 function closeModal() { $("#overlay").classList.remove("open"); }
 
 /* ---------- events ---------- */
 $("#subBtn").addEventListener("click", () =>
-  openModal("Assinar " + CONFIG.handle, "Pague com Pix para liberar o acesso completo.", CONFIG.subPrice));
+  openModal("Assinar " + CONFIG.handle, "Pague com Pix. O acesso é liberado após a confirmação do pagamento.", CONFIG.subPrice));
 $("#modalClose").addEventListener("click", closeModal);
 $("#modalClose2").addEventListener("click", closeModal);
 $("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeModal(); });
@@ -838,12 +834,12 @@ $("#copyPix").addEventListener("click", async () => {
 });
 
 $("#modalPay").addEventListener("click", () => {
-  // Sem backend: libera localmente ao confirmar o pagamento.
-  unlocked = true;
-  try { localStorage.setItem("privacy_unlocked", "1"); } catch {}
-  closeModal();
-  renderFeed($(".tab.active").dataset.tab);
-  updateSubButton();
+  // Nada é liberado aqui: só abre o WhatsApp para enviar o comprovante.
+  // A liberação é manual, depois de confirmar o Pix.
+  const msg = `Olá! Paguei o Pix de ${$("#modalPrice").textContent} (${$("#modalTitle").textContent}). Vou enviar o comprovante.`;
+  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank", "noopener");
+  $("#modalDesc").textContent = "Pagamento em conferência. Envie o comprovante no WhatsApp para liberar o acesso.";
 });
 
 $("#subsToggle").addEventListener("click", () => {
