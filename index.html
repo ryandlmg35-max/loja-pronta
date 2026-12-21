@@ -569,7 +569,7 @@
     <div class="qr-box"><div id="qrcode"></div></div>
     <div class="pix-code" id="pixCode"></div>
     <button class="btn-subscribe" id="copyPix">Copiar código Pix</button>
-    <button class="paid-btn" id="modalPay">Já paguei — enviar comprovante</button>
+    <button class="paid-btn" id="modalPay">Já paguei</button>
     <p class="paid-note">O acesso só é liberado após a confirmação do Pix.</p>
     <button class="cancel" id="modalClose2">agora não</button>
   </div>
@@ -803,7 +803,7 @@ function openModal(title, desc, price) {
   $("#qrcode").innerHTML = qr.createImgTag(6, 8);
 
   $("#copyPix").textContent = "Copiar código Pix";
-  $("#modalPay").textContent = "Já paguei — enviar comprovante";
+  $("#modalPay").textContent = "Já paguei";
   $("#overlay").classList.add("open");
 }
 function closeModal() { $("#overlay").classList.remove("open"); }
