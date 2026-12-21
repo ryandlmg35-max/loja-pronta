@@ -339,60 +339,99 @@
   .empty { text-align: center; color: var(--muted); padding: 50px 20px; font-size: 14px; }
 
   /* ---------- Modal ---------- */
-  .overlay {
-    position: fixed; inset: 0; z-index: 60;
+  #overlay {
+    position: fixed !important; inset: 0 !important; z-index: 2147483000 !important;
     background: rgba(15, 23, 42, .45);
-    display: grid; place-items: center;
-    padding: 20px;
+    display: flex !important; flex-direction: row !important;
+    align-items: center !important; justify-content: center !important;
+    padding: 16px !important; margin: 0 !important;
     opacity: 0; pointer-events: none; transition: .18s;
   }
-  .overlay.open { opacity: 1; pointer-events: auto; }
-  .modal {
-    position: relative;
-    width: 100%; max-width: 420px;
-    max-height: 94vh; overflow-y: auto;
-    background: #fff; border-radius: 18px;
-    padding: 26px 22px 22px;
-    text-align: center;
+  #overlay.open { opacity: 1; pointer-events: auto; }
+  #overlay .modal {
+    position: relative !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: stretch !important; justify-content: flex-start !important;
+    flex: 0 0 auto;
+    width: min(420px, 100%) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    max-height: 92dvh !important; overflow-y: auto !important;
+    background: #fff !important; border-radius: 18px !important;
+    padding: 26px 22px 22px !important;
+    margin: auto !important;
+    text-align: center !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
     transform: translateY(8px); transition: .2s cubic-bezier(.2, .8, .2, 1);
   }
-  .overlay.open .modal { transform: none; }
-  .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; padding: 0 20px; }
-  .modal .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
-  .modal .price { font-size: 26px; font-weight: 700; margin-bottom: 14px; }
-  .modal .price small { font-size: 13px; font-weight: 400; color: var(--muted); }
-  .modal-x {
-    position: absolute; right: 12px; top: 10px;
-    width: 32px; height: 32px; border-radius: 50%;
-    display: grid; place-items: center; color: var(--muted); font-size: 20px; line-height: 1;
+  #overlay.open .modal { transform: none; }
+  #overlay .modal > * { flex: 0 0 auto; width: auto; }
+  #overlay .modal h3 {
+    display: block !important;
+    font-size: 17px !important; font-weight: 700; line-height: 1.3;
+    margin: 0 0 4px !important; padding: 0 24px !important;
   }
-  .modal-x:hover { background: var(--beige); color: var(--text); }
-  .qr-box {
+  #overlay .modal .modal-desc {
+    display: block !important;
+    font-size: 13px; color: var(--muted); line-height: 1.5;
+    margin: 0 0 14px !important;
+  }
+  #overlay .modal .price {
+    display: block !important;
+    font-size: 26px !important; font-weight: 700; line-height: 1.2;
+    margin: 0 0 14px !important;
+  }
+  #overlay .modal .price small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  #overlay .modal-x {
+    position: absolute !important; right: 12px !important; top: 10px !important; z-index: 2;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex !important; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 20px; line-height: 1;
+    background: transparent;
+  }
+  #overlay .modal-x:hover { background: var(--beige) !important; color: var(--text); }
+  #overlay .qr-box {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 100% !important;
     background: #fff; border: 1px solid var(--line);
     border-radius: 14px; padding: 12px;
-    display: grid; place-items: center;
-    margin-bottom: 12px;
+    margin: 0 0 12px !important;
   }
-  .qr-box img { width: 210px; height: 210px; image-rendering: pixelated; }
-  .pix-code {
+  #overlay .qr-box > div { display: flex; align-items: center; justify-content: center; }
+  #overlay .qr-box img {
+    display: block !important;
+    width: min(200px, 55vw) !important; height: auto !important;
+    aspect-ratio: 1 / 1;
+    image-rendering: pixelated;
+  }
+  #overlay .pix-code {
+    display: block !important; width: 100% !important; min-width: 0 !important;
     background: var(--beige); border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 12px;
+    padding: 10px 12px; margin: 0 0 12px !important;
     font-family: ui-monospace, Consolas, monospace;
     font-size: 10.5px; line-height: 1.45; color: #475569;
-    word-break: break-all; text-align: left;
+    word-break: break-all; overflow-wrap: anywhere; text-align: left !important;
     max-height: 72px; overflow-y: auto;
   }
-  .modal .btn-subscribe { height: 46px; }
-  .paid-btn {
-    width: 100%; height: 44px; margin-top: 8px;
+  #overlay .btn-subscribe {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 100% !important; height: 46px; flex: 0 0 auto;
+  }
+  #overlay .paid-btn {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 100% !important; height: 44px; margin: 8px 0 0 !important;
     border-radius: 999px;
-    background: var(--beige); color: var(--text);
+    background: var(--beige) !important; color: var(--text);
     font-size: 14px; font-weight: 600;
     transition: .15s;
   }
-  .paid-btn:hover { background: #ece4d8; }
-  .modal .cancel { margin-top: 10px; font-size: 13px; color: var(--muted); }
-  .modal .cancel:hover { color: var(--text); }
+  #overlay .paid-btn:hover { background: #ece4d8 !important; }
+  #overlay .cancel {
+    display: block !important; width: 100% !important;
+    margin: 10px 0 0 !important; padding: 6px 0;
+    font-size: 13px; color: var(--muted); text-align: center;
+  }
+  #overlay .cancel:hover { color: var(--text); }
 
   .unlocked-media { background: var(--beige); }
   .unlocked-media img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
